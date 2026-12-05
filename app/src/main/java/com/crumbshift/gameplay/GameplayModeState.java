@@ -206,13 +206,28 @@ public final class GameplayModeState extends BaseAppState
             return;
         }
 
-        // Step the Fickle Spirit and react to mischievous traps and vanishing.
+        // Step the Fickle Spirit and react to rescues, mischievous trap betrayals, snaps, and vanishing.
         GhostCompanionLogic.TickEvents ghostEvents = ghost.stepSimulation(tpf, scratchPlayerPos,
                 scratchPlayerForward, player.isHidingInLocker(), monster.getMonsterPosition());
 
-        if (ghostEvents.isDroppedTrap() && hud != null) {
-            hud.showAlert("The Fickle Spirit giggled and dropped a Spectral Snare behind you!", 3.2f, true);
+        if (ghostEvents.isRescuedPlayer()) {
+            player.rescueTeleportTo(ghostEvents.getRescueX(), ghostEvents.getRescueZ());
+            if (hud != null) {
+                hud.showAlert(
+                        "The Spirit grabbed you from the Stalker and carried you to safety before vanishing!",
+                        4.2f, false);
+            }
+        } else if (ghostEvents.isEvilLaughVanished()) {
+            if (hud != null) {
+                hud.showAlert("Hehehe! The Fickle Spirit dropped a trap right at your feet and vanished!",
+                        3.8f, true);
+            }
+        } else if (ghostEvents.isDroppedTrap() && hud != null) {
+            hud.showAlert("The Fickle Spirit giggled and dropped a Spectral Snare!", 3.2f, true);
+        } else if (ghostEvents.isVanished() && hud != null) {
+            hud.showAlert("The Fickle Spirit drifted back into the shadows...", 2.8f, false);
         }
+
         if (ghostEvents.isSnappedTrap()) {
             player.applySnare(GhostCompanionLogic.TRAP_ROOT_DURATION);
             monster.hearNoise(scratchPlayerPos.x, scratchPlayerPos.z, 34.0f);
@@ -220,9 +235,6 @@ public final class GameplayModeState extends BaseAppState
                 hud.showAlert("SNARED BY SPIRIT TRAP! You are slowed and the monster heard the alarm!", 3.5f,
                         true);
             }
-        }
-        if (ghostEvents.isVanished() && hud != null) {
-            hud.showAlert("The Fickle Spirit faded back into the factory shadows...", 2.8f, false);
         }
 
         // Refresh the in-game HUD.

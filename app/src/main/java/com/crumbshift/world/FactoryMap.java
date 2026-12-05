@@ -530,4 +530,38 @@ public final class FactoryMap {
         }
         return new int[] { traceX, traceZ };
     }
+
+    /**
+     * Finds the walkable factory cell center farthest from the specified danger position, used when the
+     * summoned spirit rescues the player from a nearby monster.
+     *
+     * @param dangerX
+     *            monster world X coordinate
+     * @param dangerZ
+     *            monster world Z coordinate
+     * @return world coordinates on the floor plane at a safe walkable cell center
+     */
+    public Vector3f findSafestWalkableCell(float dangerX, float dangerZ) {
+        int bestX = playerStartX;
+        int bestZ = playerStartZ;
+        float bestDistSq = -1f;
+        Vector3f probe = new Vector3f();
+        for (int z = 1; z < depth - 1; z++) {
+            for (int x = 1; x < width - 1; x++) {
+                if (!isWalkable(x, z)) {
+                    continue;
+                }
+                cellToWorld(x, z, 0f, probe);
+                float dx = probe.x - dangerX;
+                float dz = probe.z - dangerZ;
+                float distSq = dx * dx + dz * dz;
+                if (distSq > bestDistSq) {
+                    bestDistSq = distSq;
+                    bestX = x;
+                    bestZ = z;
+                }
+            }
+        }
+        return cellToWorld(bestX, bestZ, 0f, null);
+    }
 }

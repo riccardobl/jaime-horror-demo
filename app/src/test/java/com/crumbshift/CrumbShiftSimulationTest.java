@@ -69,41 +69,82 @@ final class CrumbShiftSimulationTest {
 
     @Test
     void ghostPointsToMonsterDropsTrapsAndVanishes() {
-        GhostCompanionLogic ghost = new GhostCompanionLogic(12345L);
-        assertTrue(ghost.summon(10f, 10f));
+        FactoryMap map = FactoryMap.createDefault();
+        Vector3f start = map.getPlayerStartWorld();
+        GhostCompanionLogic ghost = new GhostCompanionLogic(map, 12345L);
+        assertTrue(ghost.summon(start.x, start.z));
         assertTrue(ghost.isActive());
-        assertFalse(ghost.summon(10f, 10f), "Cannot summon a second ghost while active");
+        assertFalse(ghost.summon(start.x, start.z), "Cannot summon a second ghost while active");
 
         // Monster directly ahead along +Z while player faces +Z must report AHEAD.
-        GhostCompanionLogic.TickEvents first = ghost.update(0.5f, 10f, 10f, 0f, 1f, false, 10f, 22f);
+        GhostCompanionLogic.TickEvents first = ghost.update(0.5f, start.x, start.z, 0f, 1f, false, start.x,
+                start.z + 18f);
         assertTrue(ghost.getRelativeMonsterHint().startsWith("AHEAD"));
         assertTrue(first.isWhisperUpdated());
 
-        // Advance simulation until the fickle ghost drops a trap and eventually vanishes.
+        // Advance several ticks and confirm the ghost orbits at a wide distance away from the player.
+        float maxObservedOrbitDist = 0f;
         GhostCompanionLogic.SpectralTrap droppedTrap = null;
+        boolean evilLaughVanished = false;
         boolean vanished = false;
         for (int i = 0; i < 65; i++) {
-            GhostCompanionLogic.TickEvents ev = ghost.update(0.5f, 10f + i * 0.2f, 10f, 1f, 0f, false, 30f,
-                    10f);
+            GhostCompanionLogic.TickEvents ev = ghost.update(0.5f, start.x, start.z, 1f, 0f, false,
+                    start.x + 25f, start.z);
+            if (ghost.isActive()) {
+                Vector3f gPos = ghost.getGhostPosition();
+                float dist = (float) Math.hypot(gPos.x - start.x, gPos.z - start.z);
+                if (dist > maxObservedOrbitDist) {
+                    maxObservedOrbitDist = dist;
+                }
+            }
             if (ev.isDroppedTrap() && droppedTrap == null) {
                 droppedTrap = ev.getNewTrap();
+                evilLaughVanished = ev.isEvilLaughVanished();
             }
             if (ev.isVanished()) {
                 vanished = true;
                 break;
             }
         }
-        assertNotNull(droppedTrap, "Ghost should drop at least one mischievous trap during a summoning");
-        assertTrue(vanished, "Ghost should disappear after its active duration expires");
+        assertTrue(maxObservedOrbitDist > 2.2f,
+                "Ghost should float in a wide orbit rather than clinging to player");
+        assertNotNull(droppedTrap, "Ghost should drop a mischievous trap in front of player's feet");
+        assertTrue(evilLaughVanished, "Ghost should emit an evil laugh and immediately vanish on betrayal");
+        assertTrue(vanished, "Ghost should disappear after betrayal or active duration");
         assertFalse(ghost.isActive());
 
         // Stepping on the armed trap after grace delay snaps it.
         GhostCompanionLogic.TickEvents snapEvent = ghost.update(2.0f, droppedTrap.getX(), droppedTrap.getZ(),
-                1f, 0f, false, 30f, 10f);
+                1f, 0f, false, start.x + 25f, start.z);
         if (!snapEvent.isSnappedTrap()) {
-            snapEvent = ghost.update(0.5f, droppedTrap.getX(), droppedTrap.getZ(), 1f, 0f, false, 30f, 10f);
+            snapEvent = ghost.update(0.5f, droppedTrap.getX(), droppedTrap.getZ(), 1f, 0f, false,
+                    start.x + 25f, start.z);
         }
         assertTrue(snapEvent.isSnappedTrap(), "Stepping onto an armed spectral trap should trigger it");
+    }
+
+    @Test
+    void ghostRescuesPlayerToSafeRoomWhenMonsterClosesIn() {
+        FactoryMap map = FactoryMap.createDefault();
+        Vector3f start = map.getPlayerStartWorld();
+        GhostCompanionLogic ghost = new GhostCompanionLogic(map, 999L);
+        assertTrue(ghost.summon(start.x, start.z));
+
+        // Monster closing within emergency rescue threshold triggers spectral snatch to a distant safe cell.
+        float dangerX = start.x + 3.0f;
+        float dangerZ = start.z;
+        GhostCompanionLogic.TickEvents ev = ghost.update(0.1f, start.x, start.z, 1f, 0f, false, dangerX,
+                dangerZ);
+        assertTrue(ev.isRescuedPlayer(), "Ghost should rescue exposed player when monster closes in");
+        assertTrue(ev.isVanished(), "Ghost should dissipate after carrying player to safety");
+        assertFalse(ghost.isActive());
+
+        int gx = map.worldToGridX(ev.getRescueX());
+        int gz = map.worldToGridZ(ev.getRescueZ());
+        assertTrue(map.isWalkable(gx, gz), "Rescue destination must be a walkable factory floor cell");
+
+        float safeDist = (float) Math.hypot(ev.getRescueX() - dangerX, ev.getRescueZ() - dangerZ);
+        assertTrue(safeDist > 18.0f, "Rescue destination should carry player far away from the monster");
     }
 
     @Test

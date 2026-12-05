@@ -355,6 +355,26 @@ public final class FirstPersonControllerState extends BaseAppState implements Ac
     }
 
     /**
+     * Carries the player instantly to a safe factory location during a spectral emergency rescue.
+     *
+     * @param worldX
+     *            safe destination world X
+     * @param worldZ
+     *            safe destination world Z
+     */
+    public void rescueTeleportTo(float worldX, float worldZ) {
+        hidingInLocker = false;
+        activeLocker = null;
+        snareRemaining = 0f;
+        if (characterControl != null) {
+            characterControl.setEnabled(true);
+            characterControl.setWalkDirection(Vector3f.ZERO);
+            characterControl.setPhysicsLocation(new Vector3f(worldX, 1.05f, worldZ));
+        }
+        updateCameraAndFlashlight(0f);
+    }
+
+    /**
      * Applies a spectral trap snare slow for the specified duration.
      *
      * @param seconds

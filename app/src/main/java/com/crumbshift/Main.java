@@ -104,7 +104,7 @@ public final class Main extends SimpleApplication
         MonsterState monsterState = new MonsterState(factoryMap);
         stateManager.attach(monsterState);
 
-        GhostState ghostState = new GhostState();
+        GhostState ghostState = new GhostState(factoryMap);
         stateManager.attach(ghostState);
 
         HudState hudState = new HudState();

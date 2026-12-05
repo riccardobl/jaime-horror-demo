@@ -32,6 +32,8 @@ public final class AudioManagerState extends BaseAppState {
     private AudioNode breakerPull;
     private AudioNode spiritSummon;
     private AudioNode spiritWhisper;
+    private AudioNode spiritRescue;
+    private AudioNode evilLaugh;
     private AudioNode trapDrop;
     private AudioNode trapSnap;
     private AudioNode monsterStep;
@@ -61,24 +63,27 @@ public final class AudioManagerState extends BaseAppState {
         }
 
         try {
-            horrorMusic = loadNonPositional(assetManager, "Sounds/horror_music.wav", true, 0.36f);
+            // Balanced base gains paired with uniformly RMS-normalized CC0 WAV assets.
+            horrorMusic = loadNonPositional(assetManager, "Sounds/horror_music.wav", true, 0.34f);
             ambience = loadNonPositional(assetManager, "Sounds/factory_ambience.wav", true, 0.28f);
-            footstep = loadNonPositional(assetManager, "Sounds/footstep.wav", false, 0.40f);
-            breathExhale = loadNonPositional(assetManager, "Sounds/breath_exhale.wav", false, 0.26f);
-            propBump = loadNonPositional(assetManager, "Sounds/prop_bump.wav", false, 0.65f);
-            biscuitCrunch = loadNonPositional(assetManager, "Sounds/biscuit_crunch.wav", false, 0.78f);
-            lockerDoor = loadNonPositional(assetManager, "Sounds/locker_door.wav", false, 0.68f);
-            flashlightClick = loadNonPositional(assetManager, "Sounds/flashlight_click.wav", false, 0.55f);
-            breakerPull = loadNonPositional(assetManager, "Sounds/breaker_pull.wav", false, 0.82f);
-            spiritSummon = loadNonPositional(assetManager, "Sounds/spirit_summon.wav", false, 0.75f);
-            spiritWhisper = loadNonPositional(assetManager, "Sounds/spirit_whisper.wav", false, 0.58f);
-            trapDrop = loadNonPositional(assetManager, "Sounds/trap_drop.wav", false, 0.68f);
-            trapSnap = loadNonPositional(assetManager, "Sounds/trap_snap.wav", false, 0.92f);
-            gateUnlock = loadNonPositional(assetManager, "Sounds/gate_unlock.wav", false, 0.88f);
-            caughtSting = loadNonPositional(assetManager, "Sounds/caught_sting.wav", false, 0.95f);
+            footstep = loadNonPositional(assetManager, "Sounds/footstep.wav", false, 0.42f);
+            breathExhale = loadNonPositional(assetManager, "Sounds/breath_exhale.wav", false, 0.28f);
+            propBump = loadNonPositional(assetManager, "Sounds/prop_bump.wav", false, 0.52f);
+            biscuitCrunch = loadNonPositional(assetManager, "Sounds/biscuit_crunch.wav", false, 0.58f);
+            lockerDoor = loadNonPositional(assetManager, "Sounds/locker_door.wav", false, 0.56f);
+            flashlightClick = loadNonPositional(assetManager, "Sounds/flashlight_click.wav", false, 0.48f);
+            breakerPull = loadNonPositional(assetManager, "Sounds/breaker_pull.wav", false, 0.62f);
+            spiritSummon = loadNonPositional(assetManager, "Sounds/spirit_summon.wav", false, 0.58f);
+            spiritWhisper = loadNonPositional(assetManager, "Sounds/spirit_whisper.wav", false, 0.44f);
+            spiritRescue = loadNonPositional(assetManager, "Sounds/spirit_rescue.wav", false, 0.64f);
+            evilLaugh = loadNonPositional(assetManager, "Sounds/evil_laugh.wav", false, 0.64f);
+            trapDrop = loadNonPositional(assetManager, "Sounds/trap_drop.wav", false, 0.54f);
+            trapSnap = loadNonPositional(assetManager, "Sounds/trap_snap.wav", false, 0.64f);
+            gateUnlock = loadNonPositional(assetManager, "Sounds/gate_unlock.wav", false, 0.62f);
+            caughtSting = loadNonPositional(assetManager, "Sounds/caught_sting.wav", false, 0.68f);
 
-            monsterStep = loadPositional(assetManager, "Sounds/monster_step.wav", 0.95f, 2.8f, 28f);
-            monsterGrowl = loadPositional(assetManager, "Sounds/monster_growl.wav", 1.0f, 3.2f, 32f);
+            monsterStep = loadPositional(assetManager, "Sounds/monster_step.wav", 0.72f, 2.8f, 28f);
+            monsterGrowl = loadPositional(assetManager, "Sounds/monster_growl.wav", 0.76f, 3.2f, 32f);
             applyMasterVolume();
             startHorrorMusic();
         } catch (RuntimeException ex) {
@@ -175,8 +180,8 @@ public final class AudioManagerState extends BaseAppState {
             return;
         }
         AudioNode[] nodes = { horrorMusic, ambience, footstep, breathExhale, propBump, biscuitCrunch,
-                lockerDoor, flashlightClick, breakerPull, spiritSummon, spiritWhisper, trapDrop, trapSnap,
-                monsterStep, monsterGrowl, gateUnlock, caughtSting };
+                lockerDoor, flashlightClick, breakerPull, spiritSummon, spiritWhisper, spiritRescue,
+                evilLaugh, trapDrop, trapSnap, monsterStep, monsterGrowl, gateUnlock, caughtSting };
         for (AudioNode node : nodes) {
             if (node != null) {
                 Float baseGain = node.getUserData("baseGain");
@@ -325,6 +330,20 @@ public final class AudioManagerState extends BaseAppState {
      */
     public void playSpiritWhisper() {
         playOneShot(spiritWhisper);
+    }
+
+    /**
+     * Plays the chilling evil ghostly laugh when the spirit betrays the player with a trap and vanishes.
+     */
+    public void playEvilLaugh() {
+        playOneShot(evilLaugh);
+    }
+
+    /**
+     * Plays the sweeping spectral whoosh when the spirit carries the player to safety.
+     */
+    public void playSpiritRescue() {
+        playOneShot(spiritRescue);
     }
 
     /**

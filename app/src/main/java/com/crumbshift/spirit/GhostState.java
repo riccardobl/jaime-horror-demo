@@ -54,10 +54,13 @@ public final class GhostState extends BaseAppState {
     private float floatClock = 0f;
 
     /**
-     * Creates a ghost companion state with a fresh random seed.
+     * Creates a ghost companion state with a factory map and fresh random seed.
+     *
+     * @param map
+     *            factory layout used to pick safe rescue cells and keep traps on walkable floor
      */
-    public GhostState() {
-        this.logic = new GhostCompanionLogic(System.nanoTime());
+    public GhostState(com.crumbshift.world.FactoryMap map) {
+        this.logic = new GhostCompanionLogic(map, System.nanoTime());
     }
 
     @Override
@@ -74,7 +77,7 @@ public final class GhostState extends BaseAppState {
         trapMaterial.getAdditionalRenderState().setDepthWrite(false);
 
         ghostLight = new PointLight();
-        ghostLight.setRadius(9.0f);
+        ghostLight.setRadius(10.5f);
         ghostLight.setColor(ColorRGBA.BlackNoAlpha);
         simpleApp.getRootNode().addLight(ghostLight);
 
@@ -162,8 +165,15 @@ public final class GhostState extends BaseAppState {
         if (events.isDroppedTrap() && events.getNewTrap() != null) {
             createTrapVisual(events.getNewTrap());
             if (audio != null) {
-                audio.playTrapDrop();
+                if (events.isEvilLaughVanished()) {
+                    audio.playEvilLaugh();
+                } else {
+                    audio.playTrapDrop();
+                }
             }
+        }
+        if (events.isRescuedPlayer() && audio != null) {
+            audio.playSpiritRescue();
         }
         if (events.isSnappedTrap() && events.getTriggeredTrap() != null) {
             removeTrapVisual(events.getTriggeredTrap().getId());
@@ -184,10 +194,10 @@ public final class GhostState extends BaseAppState {
         // Prune any visual whose trap expired from the cap.
         pruneStaleTrapVisuals();
 
-        // Animate active spirit bobbing and point its glowing spirit needle toward the monster.
+        // Animate active spirit circling gracefully around the area and pointing toward the monster.
         if (logic.isActive()) {
             Vector3f gPos = logic.getGhostPosition();
-            float hoverY = 1.48f + FastMath.sin(floatClock * 2.7f) * 0.16f;
+            float hoverY = gPos.y + FastMath.sin(floatClock * 2.4f) * 0.14f;
             spiritRoot.setLocalTranslation(gPos.x, hoverY, gPos.z);
 
             Vector3f toMonster = logic.getDirectionToMonster();

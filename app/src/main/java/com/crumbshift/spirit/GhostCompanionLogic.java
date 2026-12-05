@@ -1,5 +1,7 @@
 package com.crumbshift.spirit;
 
+import com.crumbshift.world.FactoryMap;
+import com.jme3.math.FastMath;
 import com.jme3.math.Vector3f;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,9 +9,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Pure simulation logic for the summoned fickle ghost companion. The spirit follows the player for a limited
- * duration, points toward the monster's current location so the player can move the opposite way, and
- * occasionally drops mischievous spectral snare traps.
+ * Pure simulation logic for the summoned fickle ghost companion. The spirit orbits gracefully at a distance
+ * around the player's area, points toward the monster's current direction, can snatch the player to safety if
+ * the monster closes in too tightly, or mischievously drop a trap right in front of the player's feet with an
+ * evil laugh and vanish until summoned again.
  */
 public final class GhostCompanionLogic {
 
@@ -90,18 +93,22 @@ public final class GhostCompanionLogic {
     }
 
     /**
-     * Events emitted by a single simulation tick for visual and audio feedback.
+     * Events emitted by a single simulation tick for visual, audio, and teleport feedback.
      */
     public static final class TickEvents {
         private boolean droppedTrap;
         private SpectralTrap newTrap;
+        private boolean evilLaughVanished;
         private boolean snappedTrap;
         private SpectralTrap triggeredTrap;
+        private boolean rescuedPlayer;
+        private float rescueX;
+        private float rescueZ;
         private boolean vanished;
         private boolean whisperUpdated;
 
         /**
-         * Returns true if the ghost dropped a new trap on this tick.
+         * Returns true if the ghost dropped a new trap right in front of the player on this tick.
          *
          * @return true when a trap was created
          */
@@ -116,6 +123,15 @@ public final class GhostCompanionLogic {
          */
         public SpectralTrap getNewTrap() {
             return newTrap;
+        }
+
+        /**
+         * Returns true if the ghost laughed evilly and vanished immediately after laying a trap.
+         *
+         * @return true on evil-laugh vanish
+         */
+        public boolean isEvilLaughVanished() {
+            return evilLaughVanished;
         }
 
         /**
@@ -137,7 +153,35 @@ public final class GhostCompanionLogic {
         }
 
         /**
-         * Returns true if the ghost's active duration expired on this tick.
+         * Returns true if the spirit snatched the player from an approaching monster and moved them to
+         * safety.
+         *
+         * @return true on spectral rescue
+         */
+        public boolean isRescuedPlayer() {
+            return rescuedPlayer;
+        }
+
+        /**
+         * Returns the safe destination world X coordinate when {@link #isRescuedPlayer()} is true.
+         *
+         * @return rescue world X
+         */
+        public float getRescueX() {
+            return rescueX;
+        }
+
+        /**
+         * Returns the safe destination world Z coordinate when {@link #isRescuedPlayer()} is true.
+         *
+         * @return rescue world Z
+         */
+        public float getRescueZ() {
+            return rescueZ;
+        }
+
+        /**
+         * Returns true if the ghost disappeared on this tick (either timeout, betrayal, or rescue).
          *
          * @return true when the ghost vanished
          */
@@ -156,7 +200,7 @@ public final class GhostCompanionLogic {
     }
 
     /**
-     * Duration in seconds that a summoned ghost stays active before vanishing.
+     * Duration in seconds that a summoned ghost stays active if it neither betrays nor rescues earlier.
      */
     public static final float ACTIVE_DURATION = 28.0f;
 
@@ -166,17 +210,25 @@ public final class GhostCompanionLogic {
     public static final float CIRCLE_COOLDOWN = 20.0f;
 
     /**
-     * Duration in seconds that a snapped spectral snare slows/roots the player.
+     * Duration in seconds that a snapped spectral snare slows the player.
      */
     public static final float TRAP_ROOT_DURATION = 3.5f;
 
-    private static final float TRAP_ARM_DELAY = 1.4f;
+    /**
+     * Monster proximity threshold in meters that can trigger an emergency spectral rescue.
+     */
+    public static final float RESCUE_TRIGGER_DISTANCE = 5.8f;
+
+    private static final float ORBIT_RADIUS = 3.6f;
+    private static final float ORBIT_SPEED = 0.62f;
+    private static final float TRAP_ARM_DELAY = 1.45f;
     private static final float TRAP_TRIGGER_RADIUS = 1.15f;
-    private static final float TRAP_CHECK_INTERVAL = 5.5f;
-    private static final float TRAP_DROP_PROBABILITY = 0.45f;
-    private static final float WHISPER_INTERVAL = 4.0f;
+    private static final float TRAP_CHECK_INTERVAL = 6.5f;
+    private static final float TRAP_DROP_PROBABILITY = 0.42f;
+    private static final float WHISPER_INTERVAL = 4.5f;
     private static final int MAX_ACTIVE_TRAPS = 5;
 
+    private final FactoryMap map;
     private final Random random;
     private final List<SpectralTrap> traps = new ArrayList<>();
     private final Vector3f ghostPosition = new Vector3f();
@@ -185,20 +237,23 @@ public final class GhostCompanionLogic {
 
     private boolean active = false;
     private float remainingDuration = 0f;
+    private float orbitAngle = 0f;
     private float trapCheckTimer = 0f;
     private float whisperTimer = 0f;
-    private int trapsDroppedThisSummon = 0;
     private int nextTrapId = 1;
     private int summonCount = 0;
     private String relativeMonsterHint = "";
 
     /**
-     * Creates a new ghost companion simulation with a deterministic random source.
+     * Creates a new ghost companion simulation with a factory map and deterministic random source.
      *
+     * @param map
+     *            factory layout used to pick safe rescue cells and keep traps on walkable floor
      * @param seed
-     *            random seed controlling mischievous trap decisions
+     *            random seed controlling mischievous betrayal decisions
      */
-    public GhostCompanionLogic(long seed) {
+    public GhostCompanionLogic(FactoryMap map, long seed) {
+        this.map = map;
         this.random = new Random(seed);
     }
 
@@ -208,9 +263,9 @@ public final class GhostCompanionLogic {
     public void reset() {
         active = false;
         remainingDuration = 0f;
+        orbitAngle = 0f;
         trapCheckTimer = 0f;
         whisperTimer = 0f;
-        trapsDroppedThisSummon = 0;
         summonCount = 0;
         relativeMonsterHint = "";
         traps.clear();
@@ -231,17 +286,19 @@ public final class GhostCompanionLogic {
         }
         active = true;
         remainingDuration = ACTIVE_DURATION;
+        orbitAngle = random.nextFloat() * FastMath.TWO_PI;
         trapCheckTimer = TRAP_CHECK_INTERVAL;
         whisperTimer = 0.25f;
-        trapsDroppedThisSummon = 0;
         summonCount++;
-        ghostPosition.set(spawnX, 1.4f, spawnZ);
+        ghostPosition.set(spawnX + FastMath.cos(orbitAngle) * 2.4f, 1.9f,
+                spawnZ + FastMath.sin(orbitAngle) * 2.4f);
         return true;
     }
 
     /**
-     * Updates the ghost's follow motion, monster direction hint, mischievous trap drops, and player collision
-     * against armed floor traps.
+     * Updates the ghost's wide circling orbit, monster direction hint, emergency player rescue, mischievous
+     * front-of-feet trap betrayal (with evil laugh and immediate vanish), and player collision against armed
+     * floor traps.
      *
      * @param tpf
      *            elapsed time in seconds
@@ -259,14 +316,18 @@ public final class GhostCompanionLogic {
      *            monster world X coordinate
      * @param monsterZ
      *            monster world Z coordinate
-     * @return tick events describing trap drops, snaps, whispers, or vanishing
+     * @return tick events describing trap drops, evil laughs, rescues, snaps, whispers, or vanishing
      */
     public TickEvents update(float tpf, float playerX, float playerZ, float playerForwardX,
             float playerForwardZ, boolean playerHidden, float monsterX, float monsterZ) {
         reusableEvents.droppedTrap = false;
         reusableEvents.newTrap = null;
+        reusableEvents.evilLaughVanished = false;
         reusableEvents.snappedTrap = false;
         reusableEvents.triggeredTrap = null;
+        reusableEvents.rescuedPlayer = false;
+        reusableEvents.rescueX = 0f;
+        reusableEvents.rescueZ = 0f;
         reusableEvents.vanished = false;
         reusableEvents.whisperUpdated = false;
 
@@ -292,7 +353,30 @@ public final class GhostCompanionLogic {
             return reusableEvents;
         }
 
-        // Count down active spirit duration and vanish when expired.
+        // Compute vector and distance from player to monster.
+        float toMx = monsterX - playerX;
+        float toMz = monsterZ - playerZ;
+        float mDist = (float) Math.hypot(toMx, toMz);
+        if (mDist > 0.01f) {
+            directionToMonster.set(toMx / mDist, 0f, toMz / mDist);
+        }
+        relativeMonsterHint = describeRelativeDirection(playerForwardX, playerForwardZ, toMx, toMz, mDist);
+
+        // Benevolent emergency rescue: if the Stalker gets dangerously close to an exposed player,
+        // the spirit swoops in, carries the player to the farthest safe room, and dissipates!
+        if (!playerHidden && mDist <= RESCUE_TRIGGER_DISTANCE && map != null) {
+            Vector3f safeSpot = map.findSafestWalkableCell(monsterX, monsterZ);
+            reusableEvents.rescuedPlayer = true;
+            reusableEvents.rescueX = safeSpot.x;
+            reusableEvents.rescueZ = safeSpot.z;
+            reusableEvents.vanished = true;
+            active = false;
+            remainingDuration = 0f;
+            relativeMonsterHint = "";
+            return reusableEvents;
+        }
+
+        // Count down active spirit duration and fade away naturally when time runs out.
         remainingDuration -= tpf;
         if (remainingDuration <= 0f) {
             active = false;
@@ -302,21 +386,17 @@ public final class GhostCompanionLogic {
             return reusableEvents;
         }
 
-        // Smoothly follow slightly ahead-right or trailing the player so the ghost stays visible.
-        float targetX = playerX - playerForwardX * 1.4f + (-playerForwardZ) * 1.1f;
-        float targetZ = playerZ - playerForwardZ * 1.4f + playerForwardX * 1.1f;
-        float followFactor = Math.min(1f, tpf * 2.8f);
+        // Sweep in a wide, airy ghostly orbit around the player's zone (3.1m - 4.2m away, never glued to
+        // face).
+        orbitAngle += tpf * ORBIT_SPEED;
+        float radius = ORBIT_RADIUS + FastMath.sin(orbitAngle * 1.7f) * 0.55f;
+        float targetX = playerX + FastMath.cos(orbitAngle) * radius;
+        float targetZ = playerZ + FastMath.sin(orbitAngle) * radius;
+        float targetY = 1.95f + FastMath.sin(orbitAngle * 2.3f) * 0.32f;
+        float followFactor = Math.min(1f, tpf * 1.9f);
         ghostPosition.x += (targetX - ghostPosition.x) * followFactor;
+        ghostPosition.y += (targetY - ghostPosition.y) * followFactor;
         ghostPosition.z += (targetZ - ghostPosition.z) * followFactor;
-
-        // Compute normalized world direction from player to monster and human-readable hint.
-        float toMx = monsterX - playerX;
-        float toMz = monsterZ - playerZ;
-        float mDist = (float) Math.hypot(toMx, toMz);
-        if (mDist > 0.01f) {
-            directionToMonster.set(toMx / mDist, 0f, toMz / mDist);
-        }
-        relativeMonsterHint = describeRelativeDirection(playerForwardX, playerForwardZ, toMx, toMz, mDist);
 
         // Periodic whisper cue so the player notices updated warnings.
         whisperTimer -= tpf;
@@ -325,17 +405,31 @@ public final class GhostCompanionLogic {
             reusableEvents.whisperUpdated = true;
         }
 
-        // Mischievous trap drop roll: the ghost is fickle and sometimes drops a snare behind the player.
+        // Mischievous betrayal roll: drop a Spectral Snare right in front of the player's feet,
+        // emit an evil cackle laugh, and immediately vanish until summoned again!
         trapCheckTimer -= tpf;
         if (trapCheckTimer <= 0f) {
             trapCheckTimer = TRAP_CHECK_INTERVAL;
-            boolean forceAtLeastOne = (trapsDroppedThisSummon == 0
-                    && remainingDuration < ACTIVE_DURATION * 0.45f);
-            if (!playerHidden && (forceAtLeastOne || random.nextFloat() < TRAP_DROP_PROBABILITY)) {
-                SpectralTrap created = spawnTrapAt(ghostPosition.x, ghostPosition.z);
-                trapsDroppedThisSummon++;
+            boolean lateBetrayal = (remainingDuration < ACTIVE_DURATION * 0.35f);
+            if (!playerHidden && (lateBetrayal || random.nextFloat() < TRAP_DROP_PROBABILITY)) {
+                float fwdLen = (float) Math.hypot(playerForwardX, playerForwardZ);
+                float nfx = (fwdLen > 0.001f) ? (playerForwardX / fwdLen) : 1f;
+                float nfz = (fwdLen > 0.001f) ? (playerForwardZ / fwdLen) : 0f;
+                float trapX = playerX + nfx * 1.65f;
+                float trapZ = playerZ + nfz * 1.65f;
+                // Keep trap on walkable floor if the player is standing flush against a wall.
+                if (map != null && map.isWall(map.worldToGridX(trapX), map.worldToGridZ(trapZ))) {
+                    trapX = playerX;
+                    trapZ = playerZ;
+                }
+                SpectralTrap created = spawnTrapAt(trapX, trapZ);
                 reusableEvents.droppedTrap = true;
                 reusableEvents.newTrap = created;
+                reusableEvents.evilLaughVanished = true;
+                reusableEvents.vanished = true;
+                active = false;
+                remainingDuration = 0f;
+                relativeMonsterHint = "";
             }
         }
 
@@ -383,7 +477,6 @@ public final class GhostCompanionLogic {
         }
         float nfX = fwdX / fwdLen;
         float nfZ = fwdZ / fwdLen;
-        // Right vector in jME's right-handed Y-up coordinate frame: forward x up = (-nfZ, 0, nfX).
         float rightX = -nfZ;
         float rightZ = nfX;
 

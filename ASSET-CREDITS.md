@@ -51,3 +51,22 @@ All sound effects under `game-assets/src/main/assets/Sounds/` (`factory_ambience
 | `Sounds/horror_music.wav` | Looping dark D-Phrygian industrial horror soundtrack | Procedurally synthesized 16-bit mono PCM WAV for Crumb Shift | Project-original generated asset | 16s seamless loop |
 | `Sounds/breath_exhale.wav` | Soft cold breath exhale sound | Procedurally synthesized 16-bit mono PCM WAV for Crumb Shift | Project-original generated asset | 0.55s mono WAV |
 | `Sounds/prop_bump.wav` | Metallic/wooden movable prop bump clatter | Procedurally synthesized 16-bit mono PCM WAV for Crumb Shift | Project-original generated asset | 0.28s mono WAV |
+
+## Milestone 5 — OpenGameArt.org CC0 Audio Remaster & Credits
+
+All sound effects and loops below were sourced from **OpenGameArt.org** under **CC0 1.0 Universal (Public Domain)**, converted to 22050 Hz 16-bit mono PCM WAV, trimmed cleanly, warm-EQ filtered (35 Hz–8.5 kHz), RMS loudness-normalized, and soft peak-limited (`<= -3.0 dBFS`) to ensure balanced listening dynamics.
+
+| Asset Path | Source Title & Creator | Original Page | License | Modifications |
+| --- | --- | --- | --- | --- |
+| `Sounds/factory_ambience.wav` | *Abandoned passages (horror ambience loop)* by `congusbongus` (`freezer.ogg`) | https://opengameart.org/content/abandoned-passages-horror-ambience-loop | CC0 1.0 | 28s mono WAV loop, crossfaded, RMS-normalized (-20 dBFS) |
+| `Sounds/horror_music.wav` | *Lost in a bad place (horror ambience loop)* by `congusbongus` (`lost_1.ogg`) | https://opengameart.org/content/lost-in-a-bad-place-horror-ambience-loop | CC0 1.0 | 36s mono WAV loop, crossfaded, RMS-normalized (-21 dBFS) |
+| `Sounds/footstep.wav` | *42 Snow and Gravel Footsteps* by `Corsica_S` | https://opengameart.org/content/42-snow-and-gravel-footsteps | CC0 1.0 | Single concrete/gravel step slice (0.28s), RMS-normalized |
+| `Sounds/monster_step.wav` | *Metal footsteps on concrete* by `Thimras` (`metal_steps.ogg`) | https://opengameart.org/content/metal-footsteps-on-concrete | CC0 1.0 | Single heavy metallic stomp pitched 0.85x, RMS-normalized |
+| `Sounds/monster_growl.wav`, `Sounds/caught_sting.wav` | *16 Monster Growls* by `StarNinjas` (`monster.3.ogg`, `monster.11.ogg`) | https://opengameart.org/content/16-monster-growls | CC0 1.0 | Mono WAV, subtle echo on catch roar, peak-limited (-3 dBFS) |
+| `Sounds/evil_laugh.wav`, `Sounds/trap_drop.wav` | *Evil Cackle Laugh 1* by `Nocturnal_Vanguard` (`evil_cackle_laugh_1.ogg`) | https://opengameart.org/content/evil-cackle-laugh-1 | CC0 1.0 | Hall echo added for ghostly betrayal laugh, RMS-normalized |
+| `Sounds/biscuit_crunch.wav` | *Crunch sounds (burnt toast)* by `cogitollc` (`crunch_7.ogg`) | https://opengameart.org/content/crunch-sounds-burnt-toast | CC0 1.0 | Mono WAV, warm EQ & RMS-normalized |
+| `Sounds/locker_door.wav` | *Door Open, Door Close Set* by `qubodup` | https://opengameart.org/content/door-open-door-close-set | CC0 1.0 | Single 0.75s door creak/latch slice, RMS-normalized |
+| `Sounds/flashlight_click.wav`, `Sounds/breaker_pull.wav` | *10 Clicks and Switches* by `StarNinjas` (`click.2.ogg`, `click.8.ogg`) | https://opengameart.org/content/10-clicks-and-switches | CC0 1.0 | Mono WAV, RMS-normalized |
+| `Sounds/prop_bump.wav`, `Sounds/trap_snap.wav`, `Sounds/gate_unlock.wav` | *Metal Impact Sounds* by `BMacZero` (`clink2.wav`, `clink1_0.wav`, `bong1.wav`) | https://opengameart.org/content/metal-impact-sounds | CC0 1.0 | Mono WAV, echo added on snare snap & gate unlock, peak-limited |
+| `Sounds/spirit_summon.wav`, `Sounds/spirit_whisper.wav`, `Sounds/spirit_rescue.wav` | *Ghostmonster sounds* by `iletzy` | https://opengameart.org/content/ghostmonster-sounds | CC0 1.0 | Sliced, pitch/reverse-swept with spectral hall reverb, RMS-normalized |
+| `Sounds/breath_exhale.wav` | Project-original cold breath exhale | Project-original | Project-original | Re-leveled softly (-22.8 dBFS RMS, -10.7 dBFS peak) |
