@@ -7,7 +7,7 @@ package com.crumbshift.gameplay;
 public final class SurvivalRules {
 
     /**
-     * Possible outcomes of a Crumb Shift game session.
+     * Possible outcomes of a Jaime's Horror game session.
      */
     public enum Outcome {
         PLAYING, ESCAPED, CAUGHT, STARVED

@@ -10,7 +10,7 @@ tasks.withType<JavaCompile>().configureEach { options.release.set(11) }
 iOS {
     mainClass.set("com.crumbshift.ios.IosLauncher")
     bundleId.set("com.crumbshift")
-    appName.set("Crumb Shift")
+    appName.set(providers.gradleProperty("jmeGameTitle"))
     appIcon.set(rootProject.file("icon.png"))
     assets.from(rootProject.file("game-assets/src/main/assets"))
 }

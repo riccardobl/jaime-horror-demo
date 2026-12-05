@@ -1,6 +1,7 @@
 package com.crumbshift.ui;
 
 import com.crumbshift.GraphicsSettings;
+import com.crumbshift.Main;
 import com.crumbshift.gameplay.SurvivalRules;
 import com.jme3.app.Application;
 import com.jme3.app.SimpleApplication;
@@ -141,7 +142,7 @@ public final class MenuState extends BaseAppState {
         getApplication().getInputManager().setCursorVisible(true);
 
         Container panel = new Container();
-        Label title = panel.addChild(new Label("CRUMB SHIFT", new ElementId("title")));
+        Label title = panel.addChild(new Label(Main.GAME_TITLE, new ElementId("title")));
         title.setTextHAlignment(HAlignment.Center);
 
         Label subtitle = panel.addChild(new Label(

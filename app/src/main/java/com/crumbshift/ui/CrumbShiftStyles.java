@@ -24,7 +24,7 @@ public final class CrumbShiftStyles {
     }
 
     /**
-     * Registers all Crumb Shift Lemur selectors and makes {@link #STYLE_NAME} the default style.
+     * Registers all Jaime's Horror Lemur selectors and makes {@link #STYLE_NAME} the default style.
      */
     public static void register() {
         Styles styles = GuiGlobals.getInstance().getStyles();

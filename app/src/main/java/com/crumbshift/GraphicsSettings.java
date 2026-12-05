@@ -218,7 +218,7 @@ public final class GraphicsSettings {
     /**
      * Resolves the platform-appropriate per-game writable configuration directory.
      *
-     * @return directory path for Crumb Shift configuration files
+     * @return directory path for Jaime's Horror configuration files
      */
     public static Path resolveConfigDirectory() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
@@ -293,7 +293,7 @@ public final class GraphicsSettings {
         try {
             Files.createDirectories(dir);
             try (OutputStream out = Files.newOutputStream(file)) {
-                props.store(out, "Crumb Shift user preferences");
+                props.store(out, Main.GAME_TITLE + " user preferences");
             }
         } catch (IOException ignored) {
             // Non-fatal if user storage is read-only.

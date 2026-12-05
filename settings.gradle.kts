@@ -16,7 +16,7 @@ dependencyResolutionManagement {
 
     }
 }
-rootProject.name = "CrumbShift"
+rootProject.name = "JaimesHorror"
 include(":app")
 include(":platform-desktop")
 // include(":platform-android")

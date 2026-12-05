@@ -30,12 +30,17 @@ import com.jme3.shadow.EdgeFilteringMode;
 import com.simsilica.lemur.GuiGlobals;
 
 /**
- * Main entry point for Crumb Shift shared across desktop launchers. Configures PBR post-processing (Soft
+ * Main entry point for Jaime's Horror shared across desktop launchers. Configures PBR post-processing (Soft
  * Bloom + Khronos PBR Neutral tone mapping), Lemur UI styling, physics, audio, and gameplay/menu state
  * transitions.
  */
 public final class Main extends SimpleApplication
         implements MenuState.Listener, GameplayModeState.SessionEndListener, ActionListener {
+
+    /**
+     * The title shown in the game and its desktop window.
+     */
+    public static final String GAME_TITLE = "Jaime's Horror";
 
     private static final String ACT_PAUSE = "CrumbTogglePause";
 
@@ -56,7 +61,7 @@ public final class Main extends SimpleApplication
     private FirstPersonControllerState playerState;
 
     /**
-     * Creates the Crumb Shift application with the given user graphics settings.
+     * Creates the Jaime's Horror application with the given user graphics settings.
      *
      * @param graphicsSettings
      *            persisted or default graphics and audio settings
@@ -66,7 +71,7 @@ public final class Main extends SimpleApplication
     }
 
     /**
-     * Creates the Crumb Shift application loading persisted settings from disk.
+     * Creates the Jaime's Horror application loading persisted settings from disk.
      */
     public Main() {
         this(GraphicsSettings.load());
@@ -86,7 +91,7 @@ public final class Main extends SimpleApplication
 
         viewPort.setBackgroundColor(new ColorRGBA(0.018f, 0.022f, 0.028f, 1f));
 
-        // Initialize Lemur UI and register the shared Crumb Shift style before building menus.
+        // Initialize Lemur UI and register the shared Jaime's Horror style before building menus.
         GuiGlobals.initialize(this);
         CrumbShiftStyles.register();
 

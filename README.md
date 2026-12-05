@@ -1,4 +1,4 @@
-# Crumb Shift
+# Jaime's Horror
 
 jMonkeyEngine 3.10.0-stable, Java 11 source and bytecode compatibility.
 
@@ -60,7 +60,7 @@ Replace `./gradlew` with `.\gradlew.bat` in PowerShell. Output goes to
 Choose `windows-x64`, `linux-x64`, `linux-arm64`, `macos-x64`, or `macos-arm64`
 for an enabled desktop platform. Standalone also offers `linux-proton-x64`
 when Windows is enabled. Run the game-named launcher for standalone Linux
-exports. For example, `Crumb Shift` uses `./crumb-shift`. The export includes verified
+exports. Run `./jaimes-horror` from the extracted directory. The export includes verified
 UMU and Steam Linux Runtime archives, plus GE-Proton for the Proton target.
 The launcher unpacks them locally on first launch using Python 3.10 or later
 and `tar` with XZ and gzip support. Steam uses the platform's generated

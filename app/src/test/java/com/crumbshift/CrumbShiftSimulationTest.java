@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Deterministic unit tests for Crumb Shift core map navigation, monster stealth AI, fickle ghost companion,
- * and survival rules.
+ * Deterministic unit tests for Jaime's Horror core map navigation, monster stealth AI, fickle ghost
+ * companion, and survival rules.
  */
 final class CrumbShiftSimulationTest {
 

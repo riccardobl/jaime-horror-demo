@@ -6,7 +6,7 @@ import com.jme3.system.AppSettings;
 import java.util.Locale;
 
 /**
- * Desktop entry point for Crumb Shift on Windows, Linux, and macOS.
+ * Desktop entry point for Jaime's Horror on Windows, Linux, and macOS.
  */
 public final class DesktopLauncher {
 
@@ -36,7 +36,7 @@ public final class DesktopLauncher {
         GraphicsSettings userSettings = GraphicsSettings.load();
         Main game = new Main(userSettings);
         AppSettings settings = new AppSettings(true);
-        settings.setTitle("Crumb Shift");
+        settings.setTitle(Main.GAME_TITLE);
         settings.setWidth(userSettings.getResolutionWidth());
         settings.setHeight(userSettings.getResolutionHeight());
         settings.setFullscreen(userSettings.isFullscreen());

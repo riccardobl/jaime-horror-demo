@@ -116,7 +116,7 @@ public final class FactoryMap {
     private final List<int[]> patrolWaypoints;
 
     /**
-     * Creates the default factory map used by Crumb Shift.
+     * Creates the default factory map used by Jaime's Horror.
      *
      * @return configured factory map instance
      */

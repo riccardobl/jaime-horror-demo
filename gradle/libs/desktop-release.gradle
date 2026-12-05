@@ -279,10 +279,13 @@ tasks.named('releaseDesktop').configure {
         if (platform == 'mac') jvmOptions.add('-XstartOnFirstThread')
 
         String appId = project.group.toString()
-        exeName = 'game-' + appId.tokenize('.').last().toLowerCase(Locale.ROOT).replaceAll(/[^a-z0-9-]/, '-')
+        String gameTitle = providers.gradleProperty('jmeGameTitle').getOrElse(rootProject.name)
+        exeName = gameTitle.replaceAll(/['’]/, '').toLowerCase(Locale.ROOT)
+            .replaceAll(/[^a-z0-9]+/, '-').replaceAll(/^-+|-+$/, '')
+        if (!exeName) throw new GradleException('Set jmeGameTitle to a title with a usable desktop launcher name.')
         String vendor = providers.gradleProperty('jmeReleaseVendor').getOrElse(appId)
         jvmOptions.addAll(["-Dapp.version=${project.version}".toString(), "-Dapp.fsname=${exeName}".toString(),
-            "-Dapp.displayName=${rootProject.name}".toString(), "-Dapp.vendor=${vendor}".toString()])
+            "-Dapp.displayName=${gameTitle}".toString(), "-Dapp.vendor=${vendor}".toString()])
 
         output = layout.buildDirectory.dir("releases/${profile}/${target}").get().asFile
         output.parentFile.mkdirs()
@@ -312,7 +315,7 @@ tasks.named('releaseDesktop').configure {
         byte[] image = png.bytes
 
         setAppName(exeName)
-        setDisplayName(rootProject.name)
+        setDisplayName(gameTitle)
         setOrganizationName(vendor)
         setVersion(project.version.toString())
         setMainClass(application.mainClass.get())
@@ -427,9 +430,7 @@ tasks.named('releaseDesktop').configure {
             }
             def manifest = [runtime: runtime, archives: archives]
             if (proton) manifest.java = [options: jvmOptions + (extractNatives ? nativeOptions : []), ini: "${exeName}.l4j.ini"]
-            String launcherName = 'Crumb Shift'.toLowerCase(Locale.ROOT).replaceAll(/[ _-]+/, '-').replaceAll(/-+$/, '')
-            File launcher = new File(artifact, launcherName)
-            if (launcher.exists()) launcher = new File(artifact, launcherName + '-game')
+            File launcher = new File(artifact, exeName)
             manifest.launcher = launcher.name
             new File(launcherTools, 'bundle.json').setText(JsonOutput.toJson(manifest), 'UTF-8')
             String settings = proton ? '''export WINEPREFIX="${WINEPREFIX:-${XDG_DATA_HOME:-$HOME/.local/share}/@JME_WINE_DIR@/proton}"

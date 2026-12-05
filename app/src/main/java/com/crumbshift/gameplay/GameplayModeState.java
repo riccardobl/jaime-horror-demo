@@ -13,7 +13,7 @@ import com.jme3.app.state.BaseAppState;
 import com.jme3.math.Vector3f;
 
 /**
- * Coordinates the live Crumb Shift gameplay loop: player interactions, biscuit survival rules, locker
+ * Coordinates the live Jaime's Horror gameplay loop: player interactions, biscuit survival rules, locker
  * stealth, monster stalking, fickle ghost summoning and traps, HUD synchronization, and win/loss transitions.
  */
 public final class GameplayModeState extends BaseAppState

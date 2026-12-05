@@ -22,7 +22,7 @@ gradle.projectsEvaluated {
     root.tasks.register('gameReleaseMatrix') {
         doLast {
             String title = root.providers.gradleProperty('jmeGameTitle').getOrElse(root.name).trim()
-            String packageName = title.replaceAll(/[^\p{L}\p{N}_-]+/, '-').replaceAll(/^-+|-+$/, '')
+            String packageName = title.replaceAll(/['’]/, '').replaceAll(/[^\p{L}\p{N}_-]+/, '-').replaceAll(/^-+|-+$/, '')
             if (title.find(/[\p{Cntrl}]/) || packageName.empty) {
                 throw new GradleException('Set jmeGameTitle to a single-line game title with a usable filename.')
             }

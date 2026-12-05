@@ -1,8 +1,8 @@
-# Crumb Shift — Game Design & Implementation Plan
+# Jaime's Horror — Game Design & Implementation Plan
 
 ## Overview
 
-**Crumb Shift** is a first-person 3D survival horror game built with **jMonkeyEngine 3.10.0-stable** for **Desktop (Linux, Windows, macOS)**. Trapped after hours inside a dark, abandoned biscuit factory, the player must explore dim industrial corridors, pull three power breakers to unlock the exit gate, hide inside steel lockers to evade a relentless stalking monster, eat scattered biscuits to keep from starving, and decide when to risk summoning a fickle ghost at mystical floor circles.
+**Jaime's Horror** is a first-person 3D survival horror game built with **jMonkeyEngine 3.10.0-stable** for **Desktop (Linux, Windows, macOS)**. Trapped after hours inside a dark, abandoned biscuit factory, the player must explore dim industrial corridors, pull three power breakers to unlock the exit gate, hide inside steel lockers to evade a relentless stalking monster, eat scattered biscuits to keep from starving, and decide when to risk summoning a fickle ghost at mystical floor circles.
 
 ## Player Experience & Core Loop
 
@@ -55,7 +55,7 @@
 
 ### Milestone 1: Project Setup, Assets & Core Simulation
 
-- [x] Customize starter for **Crumb Shift** (`com.crumbshift`, desktop-only build, Lemur + JUnit 5 dependencies) and verify clean Gradle compilation (`:app:jar :platform-desktop:jar`). *(Verified on Linux x86-64, OpenJDK 21 / Gradle 9.4.1 / JDK 25 toolchain.)*
+- [x] Customize starter for **Jaime's Horror** (`com.crumbshift`, desktop-only build, Lemur + JUnit 5 dependencies) and verify clean Gradle compilation (`:app:jar :platform-desktop:jar`). *(Verified on Linux x86-64, OpenJDK 21 / Gradle 9.4.1 / JDK 25 toolchain.)*
 - [x] Generate tileable PBR textures (concrete walls, factory floor, rusted steel, wooden crate, biscuit, mystical circle sigil), matching normal/roughness maps, and WAV sound effects under `game-assets/src/main/assets/`, and record provenance in `ASSET-CREDITS.md`. *(Verified: 18 textures/maps and 14 mono WAV assets generated and loaded cleanly.)*
 - [x] Implement deterministic core simulation (`FactoryMap` layout/pathfinding/LOS, `MonsterBrain` AI, `GhostCompanionLogic` direction & trap logic, `SurvivalRules` hunger/biscuits/breakers) and pass JUnit 5 unit tests (`./gradlew :app:test`). *(Verified: 4/4 test suites passing.)*
 
